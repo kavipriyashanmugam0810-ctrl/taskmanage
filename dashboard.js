@@ -1,0 +1,19 @@
+/* Dashboard rendering. */
+window.STAXDashboard={
+  render(){
+    const s=STAXStore.get(),tasks=s.tasks,staff=s.staff,now=today();
+    const statuses=["Pending","In Progress","Completed","On Hold"],priorities=["Low","Medium","High","Urgent"];
+    const counts=statuses.map(x=>tasks.filter(t=>STAXTasks.overall(t)===x).length),pcounts=priorities.map(x=>tasks.filter(t=>t.priority===x).length);
+    const overdue=tasks.filter(STAXTasks.overdue.bind(STAXTasks)).length,completed=counts[2],pct=tasks.length?Math.round(completed/tasks.length*100):0;
+    const cards=[["Total tasks",tasks.length,"▤",""],["Pending",counts[0],"◷",""],["In progress",counts[1],"↗","accent-teal"],["Completed",completed,"✓","accent-teal"],["Overdue",overdue,"!","accent-red"],["Staff members",staff.length,"♙","accent-amber"]];
+    $("#dashboardMetrics").innerHTML=cards.map(c=>`<div class="metric-card ${c[3]}"><div class="metric-top"><span class="metric-label">${c[0]}</span><span class="metric-icon">${c[2]}</span></div><div class="metric-number">${c[1]}</div><div class="metric-foot">${c[0]==="Staff members"?"In staff directory":"Departmental records"}</div></div>`).join("");
+    $("#statusChart").innerHTML=tasks.length?`<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${donutSegments(counts,["#7e9aab","#4d8fb5","#4a9b79","#9b83b7"])})"><div class="donut-center"><strong>${tasks.length}</strong><small>Tasks</small></div></div><div class="legend-list">${statuses.map((x,i)=>`<div class="legend-row"><i class="legend-swatch" style="background:${["#7e9aab","#4d8fb5","#4a9b79","#9b83b7"][i]}"></i>${x}<strong>${counts[i]}</strong></div>`).join("")}</div></div>`:`<div class="chart-empty">No task data yet. Your status overview will appear here.</div>`;
+    $("#priorityChart").innerHTML=tasks.length?priorities.map((x,i)=>`<div class="bar-row"><span>${x}</span><div class="bar-track"><div class="bar-fill" style="width:${tasks.length?pcounts[i]/tasks.length*100:0}%;background:${["#8aa7b0","#668daf","#c99b54","#c66a6a"][i]}"></div></div><strong>${pcounts[i]}</strong></div>`).join(""):`<div class="chart-empty">Priority data will appear when tasks are added.</div>`;
+    const max=Math.max(1,...staff.map(x=>STAXStaff.workload(x.id).total));
+    $("#dashboardWorkload").innerHTML=staff.length?staff.slice(0,6).map(x=>{const w=STAXStaff.workload(x.id);return `<div class="workload-row"><div><div class="staff-name">${esc(x.name)}</div><div class="staff-sub">${esc(x.department||"Department not set")}</div></div><div class="workload-bar"><span style="width:${w.total/max*100}%"></span></div><div class="workload-count">${w.total}</div></div>`}).join(""):`<div class="empty-inline">No staff members added yet.</div>`;
+    const upcoming=tasks.filter(t=>t.dueDate&&STAXTasks.overall(t)!=="Completed").sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,5);
+    $("#upcomingDeadlines").innerHTML=upcoming.length?upcoming.map(t=>`<div class="mini-item"><div><div class="mini-title">${esc(t.title)}</div><div class="mini-meta">${esc(t.id)} · ${STAXTasks.staffNames(t).map(esc).join(", ")||"Unassigned"}</div></div><div class="mini-date ${STAXTasks.overdue(t)?"overdue-text":""}">${fmtDate(t.dueDate)}</div></div>`).join(""):`<div class="empty-inline">No upcoming deadlines.</div>`;
+    $("#recentActivity").innerHTML=s.activities.length?s.activities.slice(0,5).map(a=>`<div class="mini-item"><div><div class="mini-title">${esc(a.message)}</div><div class="mini-meta">${fmtDateTime(a.createdAt)}</div></div></div>`).join(""):`<div class="empty-inline">No activity has been recorded yet.</div>`;
+    $("#completionPercent").textContent=pct+"%";$("#completionBar").style.width=pct+"%";$("#completionCaption").textContent=`${completed} of ${tasks.length} tasks completed`;
+  }
+};

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10243a">
+  <meta name="description" content="STAX — Staff Task Allocation & Execution System">
+  <title>STAX | Staff Task Allocation & Execution System</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-view="dashboard" aria-label="STAX dashboard">
+        <span class="brand-mark">S</span><span class="brand-copy"><strong>STAX</strong><small>STAFF OPERATIONS</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-link active" data-view="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+        <button class="nav-link" data-view="tasks"><span class="nav-icon">☷</span>Task Management</button>
+        <button class="nav-link" data-view="staff"><span class="nav-icon">♙</span>Staff Directory</button>
+        <button class="nav-link" data-view="workload"><span class="nav-icon">▤</span>Staff Overview</button>
+        <button class="nav-link" data-view="calendar"><span class="nav-icon">▦</span>Calendar</button>
+        <button class="nav-link" data-view="reminders"><span class="nav-icon">◷</span>Personal Reminders</button>
+        <div class="side-label nav-section-label">INSIGHTS</div>
+        <button class="nav-link" data-view="reports"><span class="nav-icon">▥</span>Reports</button>
+        <button class="nav-link" data-view="activity"><span class="nav-icon">↻</span>Activity History</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="storage-note"><span class="storage-dot"></span><div><strong>Local workspace</strong><small>Data saved in this browser</small></div></div>
+        <button class="nav-link" data-view="settings"><span class="nav-icon">⚙</span>Settings</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Toggle navigation">☰</button>
+          <div><div class="eyebrow">DEPARTMENT OPERATIONS</div><div class="topbar-title" id="pageTitle">Executive Dashboard</div></div>
+        </div>
+        <div class="topbar-actions">
+          <label class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search tasks, staff..." aria-label="Search tasks and staff"><kbd>⌘ K</kbd></label>
+          <div class="today-chip"><span class="today-dot"></span><span id="todayLabel"></span></div>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="view active" id="view-dashboard">
+          <div class="page-heading"><div><div class="eyebrow">OVERVIEW</div><h1>Good day. Here's your department at a glance.</h1><p>Monitor assignments, workload and delivery progress across your team.</p></div><button class="btn btn-primary" data-action="new-task">＋ Create task</button></div>
+          <div class="metric-grid" id="dashboardMetrics"></div>
+          <div class="dashboard-grid">
+            <article class="panel chart-panel"><div class="panel-heading"><div><h2>Task status</h2><p>Distribution across all departmental tasks</p></div><span class="panel-tag">LIVE SUMMARY</span></div><div id="statusChart" class="chart-area"></div></article>
+            <article class="panel chart-panel"><div class="panel-heading"><div><h2>Priority distribution</h2><p>Tasks by urgency level</p></div></div><div id="priorityChart" class="priority-chart"></div></article>
+            <article class="panel wide-panel"><div class="panel-heading"><div><h2>Staff workload</h2><p>Current assignment count by staff member</p></div><button class="text-button" data-view="workload">View overview →</button></div><div id="dashboardWorkload"></div></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Upcoming deadlines</h2><p>Next due departmental assignments</p></div><button class="text-button" data-view="calendar">Calendar →</button></div><div id="upcomingDeadlines"></div></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Recent updates</h2><p>Latest recorded task activity</p></div><button class="text-button" data-view="activity">All activity →</button></div><div id="recentActivity"></div></article>
+          </div>
+          <div class="completion-panel panel"><div><span class="eyebrow">DELIVERY PERFORMANCE</span><h2>Task completion</h2><p>Share of departmental tasks completed by all assigned staff.</p></div><div class="completion-value"><strong id="completionPercent">0%</strong><div class="progress-track"><span id="completionBar" style="width:0%"></span></div><small id="completionCaption">0 of 0 tasks completed</small></div></div>
+        </section>
+
+        <section class="view" id="view-tasks">
+          <div class="page-heading"><div><div class="eyebrow">WORK MANAGEMENT</div><h1>Task management</h1><p>Create clear ownership, set deadlines and track delivery.</p></div><button class="btn btn-primary" data-action="new-task">＋ Create task</button></div>
+          <div class="panel filter-panel"><div class="filter-row"><label class="field search-field"><span>Search tasks</span><input id="taskSearch" type="search" placeholder="Task title, ID, description or staff"></label><label class="field"><span>Status</span><select id="filterStatus"><option value="">All statuses</option><option>Pending</option><option>In Progress</option><option>Completed</option><option>On Hold</option></select></label><label class="field"><span>Priority</span><select id="filterPriority"><option value="">All priorities</option><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select></label><label class="field"><span>Staff member</span><select id="filterStaff"><option value="">All staff</option></select></label><label class="field"><span>Due</span><select id="filterDue"><option value="">Any date</option><option value="overdue">Overdue</option><option value="upcoming">Upcoming</option><option value="completed">Completed</option></select></label><button class="btn btn-light" id="clearTaskFilters">Clear</button></div></div>
+          <div class="panel table-panel"><div class="panel-heading"><div><h2>Departmental tasks</h2><p id="taskCountLabel">0 records</p></div><label class="sort-control">Sort by <select id="taskSort"><option value="due">Due date</option><option value="created">Recently created</option><option value="priority">Priority</option><option value="title">Task title</option></select></label></div><div class="table-wrap"><table><thead><tr><th>Task</th><th>Assigned to</th><th>Priority</th><th>Due date</th><th>Status</th><th></th></tr></thead><tbody id="taskTableBody"></tbody></table></div><div id="taskEmpty" class="empty-state hidden"><div class="empty-icon">☷</div><h3>No tasks found</h3><p>Create a task or adjust your search and filters.</p><button class="btn btn-primary" data-action="new-task">Create first task</button></div></div>
+        </section>
+
+        <section class="view" id="view-staff">
+          <div class="page-heading"><div><div class="eyebrow">PEOPLE</div><h1>Staff directory</h1><p>Maintain the department's staff list and view individual records.</p></div><button class="btn btn-primary" data-action="new-staff">＋ Add staff member</button></div>
+          <div class="panel filter-panel"><label class="field search-field"><span>Search directory</span><input id="staffSearch" type="search" placeholder="Search name, staff ID or department"></label></div>
+          <div id="staffGrid" class="staff-grid"></div>
+        </section>
+
+        <section class="view" id="view-workload">
+          <div class="page-heading"><div><div class="eyebrow">CAPACITY & OWNERSHIP</div><h1>Staff task overview</h1><p>Review each person's assignment progress and workload distribution.</p></div></div>
+          <div id="workloadList" class="workload-list"></div>
+        </section>
+
+        <section class="view" id="view-calendar">
+          <div class="page-heading"><div><div class="eyebrow">SCHEDULE</div><h1>Task calendar</h1><p>See departmental deadlines and personal reminders in one view.</p></div><div class="calendar-legend"><span><i class="legend-dot pending"></i>Pending</span><span><i class="legend-dot progress"></i>In progress</span><span><i class="legend-dot done"></i>Completed</span><span><i class="legend-dot reminder"></i>Reminder</span></div></div>
+          <div class="calendar-layout"><article class="panel calendar-panel"><div class="calendar-toolbar"><button class="icon-button" id="prevMonth" aria-label="Previous month">‹</button><h2 id="calendarMonth"></h2><button class="icon-button" id="nextMonth" aria-label="Next month">›</button><button class="text-button" id="todayMonth">Today</button></div><div class="calendar-grid" id="calendarGrid"></div></article><article class="panel upcoming-panel"><div class="panel-heading"><div><h2>Upcoming deadlines</h2><p>Next 30 days</p></div></div><div id="calendarUpcoming"></div></article></div>
+        </section>
+
+        <section class="view" id="view-reminders">
+          <div class="page-heading"><div><div class="eyebrow">PERSONAL ORGANISATION</div><h1>Personal reminders</h1><p>Keep small follow-ups separate from official departmental assignments.</p></div><button class="btn btn-primary" data-action="new-reminder">＋ Add reminder</button></div>
+          <div class="notice"><span>ⓘ</span><p>Reminders are stored in this browser's shared workspace. They are not private, user-specific or synchronised across devices.</p></div>
+          <div class="panel filter-panel"><div class="filter-row"><label class="field search-field"><span>Search reminders</span><input id="reminderSearch" type="search" placeholder="Search reminders"></label><label class="field"><span>Priority</span><select id="reminderPriority"><option value="">All priorities</option><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select></label><label class="field"><span>Status</span><select id="reminderStatus"><option value="">All statuses</option><option>Pending</option><option>Completed</option></select></label></div></div>
+          <div id="reminderList" class="reminder-list"></div>
+        </section>
+
+        <section class="view" id="view-reports">
+          <div class="page-heading"><div><div class="eyebrow">PERFORMANCE INSIGHTS</div><h1>Reports & analytics</h1><p>Generate accurate summaries from the current departmental records.</p></div><div class="heading-actions"><button class="btn btn-light" id="printReport">Print report</button><button class="btn btn-primary" id="exportTasks">↓ Export task CSV</button></div></div>
+          <div class="panel filter-panel"><div class="filter-row"><label class="field"><span>From date</span><input id="reportFrom" type="date"></label><label class="field"><span>To date</span><input id="reportTo" type="date"></label><button class="btn btn-light" id="clearReportDates">Clear dates</button><span class="filter-hint">Date range uses task due dates.</span></div></div>
+          <div id="reportMetrics" class="metric-grid report-metrics"></div>
+          <div class="dashboard-grid"><article class="panel"><div class="panel-heading"><div><h2>Status report</h2><p>Task count by current status</p></div></div><div id="reportStatus"></div></article><article class="panel"><div class="panel-heading"><div><h2>Priority report</h2><p>Task count by priority</p></div></div><div id="reportPriority"></div></article><article class="panel wide-panel"><div class="panel-heading"><div><h2>Staff workload report</h2><p>Assignment progress by staff member</p></div><button class="text-button" id="exportStaff">Export staff CSV →</button></div><div id="reportStaff"></div></article></div>
+          <div class="panel table-panel report-table"><div class="panel-heading"><div><h2>Filtered task records</h2><p id="reportRecordCount">0 records</p></div></div><div class="table-wrap"><table><thead><tr><th>Task ID</th><th>Task</th><th>Assigned staff</th><th>Priority</th><th>Due date</th><th>Status</th></tr></thead><tbody id="reportTable"></tbody></table></div></div>
+        </section>
+
+        <section class="view" id="view-activity">
+          <div class="page-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h1>Activity history</h1><p>A chronological record of changes made to departmental tasks.</p></div></div>
+          <div class="panel"><div class="panel-heading"><div><h2>Recorded activity</h2><p>Most recent actions appear first.</p></div><span class="panel-tag">SYSTEM LOG</span></div><div id="activityList" class="activity-list"></div></div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="page-heading"><div><div class="eyebrow">PREFERENCES & DATA</div><h1>Settings</h1><p>Manage application information and protect your departmental records.</p></div></div>
+          <div class="settings-grid">
+            <article class="panel settings-card"><div class="settings-icon">◈</div><h2>About STAX</h2><p>Staff Task Allocation & Execution System</p><div class="info-row"><span>Version</span><strong>1.0.0</strong></div><div class="info-row"><span>Platform</span><strong>Static web application</strong></div><div class="info-row"><span>Storage</span><strong>Browser LocalStorage</strong></div></article>
+            <article class="panel settings-card"><div class="settings-icon">▣</div><h2>Data storage</h2><p>Records are saved in this browser on this device. They do not automatically sync to other computers or browsers. Anyone using this browser profile may be able to access this workspace.</p><div class="info-row"><span>Current records</span><strong id="storageRecordCount">0</strong></div><div class="info-row"><span>Storage status</span><strong id="storageStatus">Available</strong></div></article>
+            <article class="panel settings-card"><div class="settings-icon">⇧</div><h2>Backup & restore</h2><p>Export a complete JSON backup or restore a previously exported STAX file.</p><button class="btn btn-primary btn-block" id="backupJson">↓ Download JSON backup</button><label class="btn btn-light btn-block file-button">↑ Import JSON backup<input id="restoreJson" type="file" accept=".json,application/json"></label><small class="muted">Import replaces the current workspace after validation.</small></article>
+            <article class="panel settings-card danger-card"><div class="settings-icon">⚠</div><h2>Clear application data</h2><p>Permanently remove all staff, tasks, reminders and activity records stored by STAX in this browser.</p><button class="btn btn-danger btn-block" id="clearData">Clear all application data</button><small class="muted">This cannot be undone unless you have a backup.</small></article>
+          </div>
+        </section>
+      </div>
+      <footer class="footer"><span>STAX <span class="footer-sep">•</span> Organise Work. Track Progress. Deliver Results.</span><span>Local workspace <span class="storage-dot"></span></span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><div><div class="eyebrow" id="modalEyebrow">STAX WORKSPACE</div><h2 id="modalTitle">Create record</h2></div><button class="icon-button" id="modalClose" aria-label="Close dialog">×</button></div><div id="modalBody"></div></section></div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="storage.js"></script><script src="staff.js"></script><script src="tasks.js"></script><script src="dashboard.js"></script><script src="calendar.js"></script><script src="reports.js"></script><script src="activity.js"></script><script src="settings.js"></script><script src="app.js"></script>
+</body>
+</html>
